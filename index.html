@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>DINO CHASE</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ── LOADING SCREEN ── -->
+<div id="loading-screen">
+  <div class="ld-dino">DINO</div>
+  <div class="ld-title">DINO CHASE</div>
+  <div class="ld-sub">Takbo · Kolekta · Mabuhay</div>
+  <div class="ld-bar-wrap"><div class="ld-bar" id="ld-bar"></div></div>
+  <div class="ld-status" id="ld-status">Naglo-load...</div>
+  <div class="ld-credits">
+    <div class="ld-dev-label">Developer</div>
+    <div class="ld-dev-name">Apocalipse C. Buscato</div>
+    <div class="ld-codev-label">Co-Developers</div>
+    <div class="ld-codev-name">
+      Rey Anne B. Nidea<br>
+      Jo-Ann Frances Batino<br>
+      Ellaiza Mae Villalon
+    </div>
+  </div>
+</div>
+
+<canvas id="c"></canvas>
+
+<div id="ui">
+  <div class="box green"><div class="label green">Coins</div><div class="val" id="score">0</div></div>
+  <div class="box" style="border:1px solid rgba(255,200,0,0.35);text-align:center;min-width:0;flex:1;">
+    <div style="display:flex;align-items:center;justify-content:center;gap:10px;">
+      <div id="lives"><span class="heart" id="h1">&#9829;</span><span class="heart" id="h2">&#9829;</span><span class="heart" id="h3">&#9829;</span></div>
+      <div id="km-val">0.0 km</div>
+    </div>
+    <div id="env-line">SAVANNA · ARAW</div>
+    <div id="highscore-box">BEST: <span id="highscore-val">0.0 km</span></div>
+  </div>
+  <div class="box red"><div class="label red">T-Rex</div><div class="bar-bg"><div class="bar-fill" id="dbar" style="width:0%"></div></div><button id="pause-btn" onclick="togglePause()">⏸ MENU</button></div>
+</div>
+
+<!-- PAUSE OVERLAY -->
+<div id="pause-overlay">
+  <div class="pause-title">PAUSE</div>
+  <div class="pause-sub">Laro ay natigil</div>
+  <div class="pause-stats">
+    <div class="ps-row">
+      <span class="ps-label">Coins</span>
+      <span class="ps-val" id="pause-coins">0</span>
+    </div>
+    <div class="ps-row">
+      <span class="ps-label">Distansya</span>
+      <span class="ps-val" id="pause-km">0.0 km</span>
+    </div>
+    <div class="ps-row">
+      <span class="ps-label">Pinakamataas</span>
+      <span class="ps-val" id="pause-best">0.0 km</span>
+    </div>
+    <div class="ps-row">
+      <span class="ps-label">Biome</span>
+      <span class="ps-val" id="pause-biome">SAVANNA</span>
+    </div>
+  </div>
+  <div class="pause-btns">
+    <button id="continue-btn" onclick="togglePause()">▶ ITULOY</button>
+    <button id="pause-restart-btn" onclick="pauseRestart()">↺ RESTART</button>
+    <button id="pause-quit-btn" onclick="pauseQuit()">✕ QUIT</button>
+  </div>
+  <div class="pause-esc-hint">ESC o tap ▶ para ituloy</div>
+</div>
+
+<div id="animal-tag"></div>
+<div id="combo"><span id="combo-val">x2</span> COMBO<div id="combo-sub">COINS</div></div>
+<div id="swipe-hint">
+  <div class="sh-row"><span class="sh-arr">←</span><span class="sh-arr">↑</span><span class="sh-arr">→</span></div>
+  <div class="sh-lbl">i-swipe para gumalaw · pataas para tumalon</div>
+</div>
+<div id="touch-dot"><div id="touch-dot-inner"></div></div>
+<div id="hit-flash"></div>
+<div id="lightning-flash"></div>
+<div id="shield-glow"></div>
+<div id="speed-lines"></div>
+<div id="speed-tunnel"></div>
+<div id="transition"><div id="transition-label"></div></div>
+<div id="powerup-hud">
+  <div class="pu-pill magnet" id="pu-magnet">MAG MAGNET <div class="pu-bar"><div class="pu-fill" id="pu-magnet-bar" style="width:100%"></div></div></div>
+  <div class="pu-pill speed"  id="pu-speed"> SPD SPEED  <div class="pu-bar"><div class="pu-fill" id="pu-speed-bar"  style="width:100%"></div></div></div>
+  <div class="pu-pill shield" id="pu-shield">SHD SHIELD <div class="pu-bar"><div class="pu-fill" id="pu-shield-bar" style="width:100%"></div></div></div>
+  <div class="pu-pill dragon" id="pu-dragon">DRG DRAGON RIDE <div class="pu-bar"><div class="pu-fill" id="pu-dragon-bar" style="width:100%"></div></div></div>
+</div>
+<div id="env-notify"></div>
+
+<!-- MOBILE SLIDE CONTROLS -->
+<div id="mobile-controls">
+  <button class="mc-btn" id="mc-left">
+    <span class="mc-arrow">←</span>
+  </button>
+  <button class="mc-btn" id="mc-right">
+    <span class="mc-arrow">→</span>
+  </button>
+  <button id="mc-jump"><span style="font-size:1.1em;line-height:1">↑</span><br><span style="font-size:0.5em;letter-spacing:2px;opacity:0.7">JUMP</span></button>
+  <div id="mc-slider-wrap">
+    <div id="mc-slider-track">
+      <div id="mc-slider-thumb"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pov-bar">
+  <button class="pov-btn active" id="pov-third"  onclick="setPOV('third')">  <span class="pov-icon">M</span>THIRD</button>
+  <button class="pov-btn"        id="pov-first"  onclick="setPOV('first')">  <span class="pov-icon">O</span>FIRST</button>
+  <button class="pov-btn"        id="pov-second" onclick="setPOV('second')"> <span class="pov-icon">D</span>SECOND</button>
+  <button class="pov-btn"        id="pov-top"    onclick="setPOV('top')">    <span class="pov-icon">T</span>TOP</button>
+  <button class="pov-btn"        id="pov-iso"    onclick="setPOV('iso')">    <span class="pov-icon">I</span>ISO</button>
+</div>
+
+<div id="overlay">
+  <h1>DINO<br>CHASE</h1>
+  <div class="sub">Takbo. Kolekta. Mabuhay.</div>
+  <div class="ctrls">
+    <p><span>← →</span> Swipe kaliwa / kanan · tumalon pataas</p>
+    <p><span>MAG</span> Magnet — hinahatak ang lahat ng coins <span style="color:rgba(255,255,255,0.3);font-size:10px">20s</span></p>
+    <p><span>SPD</span> Speed Boost — 20x turbó, walang damage <span style="color:rgba(255,255,255,0.3);font-size:10px">3s</span></p>
+    <p><span>SHD</span> Shield — tumatalsik ang mga kalaban <span style="color:rgba(255,255,255,0.3);font-size:10px">10s</span></p>
+    <p><span>x5+</span> Combo — doble ang coins!</p>
+    <p><span>⏸</span> Pause — I-tap ang ⏸ o pindutin ang ESC</p>
+  </div>
+  <button id="start-btn">SIMULAN</button>
+  <div class="overlay-credits">
+    <div class="oc-dev">Developer</div>
+    <div class="oc-devname">Apocalipse C. Buscato</div>
+    <div class="oc-codev">Co-Developers</div>
+    <div class="oc-conames">Rey Anne B. Nidea &nbsp;·&nbsp; Jo-Ann Frances Batino &nbsp;·&nbsp; Ellaiza Mae Villalon</div>
+  </div>
+</div>
+
+<!-- Game Over: caught by T-Rex -->
+<div id="caught-overlay">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,12vw,100px);color:#ff3c3c;margin-bottom:6px;animation:ldBounce 0.6s ease-in-out infinite alternate;line-height:1;text-shadow:0 0 40px rgba(255,60,60,0.6);">RAWR!</div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,8vw,90px);letter-spacing:3px;color:#ff3c3c;text-shadow:0 0 60px rgba(255,0,0,0.8);text-align:center;line-height:1.1;margin-bottom:8px;">NAHULI KA<br>NG T-REX!</div>
+  <div style="font-size:clamp(10px,2.5vw,13px);letter-spacing:2px;color:rgba(255,150,150,0.55);text-transform:uppercase;margin-bottom:8px;text-align:center;">Kinain ka ng bodybuilder dinosaur!</div>
+  <div class="final" id="final-caught">Coins: 0</div>
+  <button id="retry-caught" style="background:linear-gradient(135deg,#ff3c3c,#880000);color:#fff;border:none;box-shadow:0 0 30px rgba(255,60,60,0.4);">ULIT ULIT</button>
+</div>
+
+<!-- Game Over: lives depleted -->
+<div id="dead-overlay">
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(40px,12vw,100px);color:#fff;margin-bottom:6px;animation:ldBounce 0.8s ease-in-out infinite alternate;line-height:1;">GG</div>
+  <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(30px,8vw,90px);letter-spacing:3px;background:linear-gradient(180deg,#fff 0%,#880000 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;line-height:1.1;margin-bottom:8px;">UBOS NA<br>ANG BUHAY MO!</div>
+  <div style="font-size:clamp(10px,2.5vw,13px);letter-spacing:2px;color:rgba(255,255,255,0.4);text-transform:uppercase;margin-bottom:8px;text-align:center;">Tatlong beses kang nabangga ng mga hayop...</div>
+  <div class="final" id="final-dead">Coins: 0</div>
+  <button id="retry-dead" style="background:linear-gradient(135deg,#333,#111);color:#fff;border:1px solid rgba(255,255,255,0.25);box-shadow:0 0 20px rgba(0,0,0,0.6);">SUBUKAN ULIT</button>
+</div>
+
+<!-- Three.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
